@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Avlaora</title>
+  <style>
+    /* Theme palettes */
+    :root,
+    html[data-theme="dark"] {
+      --bg: #413935;
+      --surface: #362F2C;
+      --surface-hover: #4A413D;
+      --border: #5A504B;
+      --text: #F0EAE6;
+      --muted: #B5ACA7;
+      --accent-btn-bg: #F0EAE6;
+      --accent-btn-fg: #362F2C;
+      --backdrop: rgba(20, 17, 15, 0.48);
+    }
+
+    html[data-theme="light"] {
+      --bg: #D2CAC6;
+      --surface: #DDD6D3;
+      --surface-hover: #C9C0BC;
+      --border: #B3A9A4;
+      --text: #2B2522;
+      --muted: #5E5550;
+      --accent-btn-bg: #2B2522;
+      --accent-btn-fg: #DDD6D3;
+      --backdrop: rgba(43, 37, 34, 0.28);
+    }
+
+    /* Reset & base layout */
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100vh;
+      box-sizing: border-box;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 140ms ease, color 140ms ease;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Top Header Bar */
+    .top-bar {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      flex-shrink: 0;
+    }
+
+    .icon-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 9999px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+      margin: 0;
+      cursor: pointer;
+      transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+    }
+
+    .icon-btn:hover {
+      background-color: var(--surface-hover);
+      color: var(--text);
+      border-color: var(--border);
+    }
+
+    .icon-btn svg {
+      display: block;
+    }
+
+    /* Slide-out Left Drawer */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: var(--backdrop);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms ease;
+      z-index: 40;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .drawer-panel {
+      position: fixed;
+      top: 0;
+      left: 0;
+      bottom: 0;
+      width: 260px;
+      max-width: 82vw;
+      background-color: var(--surface);
+      border-right: 1px solid var(--border);
+      transform: translateX(-100%);
+      transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .drawer-panel.open {
+      transform: translateX(0);
+    }
+
+    .drawer-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .drawer-brand {
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .drawer-nav {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      flex: 1;
+    }
+
+    .drawer-link {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 14px;
+      text-align: left;
+      cursor: pointer;
+      transition: background-color 120ms ease, color 120ms ease, border-color 120ms ease;
+    }
+
+    .drawer-link:hover {
+      background-color: var(--surface-hover);
+      color: var(--text);
+    }
+
+    .drawer-link.active {
+      background-color: var(--surface-hover);
+      color: var(--text);
+      border-color: var(--border);
+      font-weight: 500;
+    }
+
+    .drawer-link svg {
+      display: block;
+      flex-shrink: 0;
+    }
+
+    .drawer-footer {
+      padding: 14px 16px;
+      border-top: 1px solid var(--border);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Centered Search View (Visible by default) */
+    #search-view {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 20px 20px 14vh;
+    }
+
+    .wordmark {
+      margin: 0 0 28px 0;
+      font-size: clamp(2rem, 5vw, 2.75rem);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      color: var(--text);
+      text-align: center;
+      user-select: none;
+    }
+
+    .brand-footer {
+      margin-top: 28px;
+      font-size: 12px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* Pill Search Bar */
+    .search-form {
+      width: 100%;
+      max-width: 580px;
+    }
+
+    .search-pill {
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      padding: 6px 6px 6px 20px;
+      max-width: 580px;
+      width: 100%;
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+      transition: border-color 120ms ease, background-color 140ms ease;
+    }
+
+    .search-pill:focus-within {
+      border-color: var(--text);
+    }
+
+    .search-input {
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      outline: none;
+      font-family: inherit;
+      font-size: 15px;
+      color: var(--text);
+      padding: 8px 12px 8px 0;
+    }
+
+    .search-input::placeholder {
+      color: var(--muted);
+      opacity: 0.85;
+    }
+
+    .search-submit-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 9999px;
+      border: none;
+      background-color: var(--accent-btn-bg);
+      color: var(--accent-btn-fg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin: 0;
+      padding: 0;
+      cursor: pointer;
+      transition: opacity 120ms ease;
+    }
+
+    .search-submit-btn:hover {
+      opacity: 0.88;
+    }
+
+    .search-submit-btn svg {
+      display: block;
+    }
+
+    /* Filter Tabs */
+    .tabs-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      margin-top: 20px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 6px 2px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 400;
+      color: var(--muted);
+      cursor: pointer;
+      transition: color 120ms ease, border-color 120ms ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text);
+    }
+
+    .tab-btn.active {
+      color: var(--text);
+      border-bottom-color: var(--text);
+      font-weight: 500;
+    }
+
+    /* Settings View */
+    #settings-view {
+      display: none;
+      flex: 1;
+      width: 100%;
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 12px 20px 64px;
+      flex-direction: column;
+    }
+
+    .back-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      align-self: flex-start;
+      padding: 8px 14px;
+      margin-bottom: 28px;
+      border-radius: 9999px;
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 120ms ease, border-color 120ms ease;
+    }
+
+    .back-btn:hover {
+      background-color: var(--surface-hover);
+      border-color: var(--text);
+    }
+
+    .back-btn svg {
+      display: block;
+    }
+
+    .settings-title {
+      margin: 0 0 6px 0;
+      font-size: 26px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .settings-subtitle {
+      margin: 0 0 28px 0;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .settings-section {
+      border: 1px solid var(--border);
+      background-color: var(--surface);
+      border-radius: 16px;
+      padding: 20px;
+    }
+
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .section-label {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .section-desc {
+      margin: 2px 0 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Segmented Toggle */
+    .segmented-wrap {
+      display: inline-flex;
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 9999px;
+      padding: 3px;
+      gap: 2px;
+    }
+
+    .segmented-btn {
+      padding: 6px 14px;
+      border-radius: 9999px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 120ms ease, color 120ms ease;
+    }
+
+    .segmented-btn.active {
+      background-color: var(--accent-btn-bg);
+      color: var(--accent-btn-fg);
+    }
+
+    /* Miniature Theme Preview Cards */
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    @media (max-width: 480px) {
+      .theme-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .theme-card {
+      background-color: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 120ms ease;
+    }
+
+    .theme-card:hover {
+      border-color: var(--muted);
+    }
+
+    .theme-card.active {
+      border: 2px solid var(--text);
+      padding: 11px;
+    }
+
+    .preview-window {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border-radius: 8px;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border: 1px solid rgba(0, 0, 0, 0.08);
+    }
+
+    .preview-light {
+      background-color: #D2CAC6;
+      border-color: #B3A9A4;
+    }
+
+    .preview-dark {
+      background-color: #413935;
+      border-color: #5A504B;
+    }
+
+    .preview-topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .preview-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+    }
+
+    .preview-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      margin: auto 0;
+    }
+
+    .preview-word {
+      width: 34%;
+      height: 6px;
+      border-radius: 9999px;
+    }
+
+    .preview-bar {
+      width: 78%;
+      height: 12px;
+      border-radius: 9999px;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding: 2px;
+    }
+
+    .preview-bar-btn {
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+    }
+
+    .theme-card-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .theme-card-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .theme-card-hex {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .theme-check {
+      width: 20px;
+      height: 20px;
+      border-radius: 9999px;
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: transparent;
+      flex-shrink: 0;
+    }
+
+    .theme-card.active .theme-check {
+      background-color: var(--accent-btn-bg);
+      border-color: var(--accent-btn-bg);
+      color: var(--accent-btn-fg);
+    }
+
+    .theme-check svg {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Header Bar -->
+  <header class="top-bar">
+    <button id="menu-open-btn" type="button" class="icon-btn" aria-label="Open menu">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <line x1="4" y1="7" x2="20" y2="7"></line>
+        <line x1="4" y1="12" x2="20" y2="12"></line>
+        <line x1="4" y1="17" x2="20" y2="17"></line>
+      </svg>
+    </button>
+
+    <button id="settings-open-btn" type="button" class="icon-btn" aria-label="Open settings">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="3"></circle>
+        <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+      </svg>
+    </button>
+  </header>
+
+  <!-- Slide-out Left Drawer -->
+  <div id="drawer-backdrop" class="drawer-backdrop" aria-hidden="true"></div>
+  <aside id="drawer-panel" class="drawer-panel" aria-label="Navigation menu" aria-hidden="true">
+    <div class="drawer-header">
+      <span class="drawer-brand">Avlaora</span>
+      <button id="menu-close-btn" type="button" class="icon-btn" aria-label="Close menu">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+        </svg>
+      </button>
+    </div>
+
+    <nav class="drawer-nav">
+      <button id="drawer-search-btn" type="button" class="drawer-link active">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="7"></circle>
+          <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+        </svg>
+        <span>Search</span>
+      </button>
+      <button id="drawer-ai-btn" type="button" class="drawer-link">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2L12 3z"></path>
+        </svg>
+        <span>AI Mode</span>
+      </button>
+      <button id="drawer-settings-btn" type="button" class="drawer-link">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="3"></circle>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+        </svg>
+        <span>Settings</span>
+      </button>
+    </nav>
+
+    <div class="drawer-footer">Avlaora Search</div>
+  </aside>
+
+  <!-- Centered Search View (Default Visible) -->
+  <main id="search-view">
+    <h1 class="wordmark">GoWin</h1>
+
+    <form id="search-form" class="search-form" autocomplete="off">
+      <div class="search-pill">
+        <input
+          id="search-input"
+          class="search-input"
+          type="text"
+          placeholder="Search Avlaora..."
+          aria-label="Search Avlaora"
+        />
+        <button type="submit" class="search-submit-btn" aria-label="Search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="7"></circle>
+            <line x1="20" y1="20" x2="16.2" y2="16.2"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div class="tabs-row" role="tablist" aria-label="Search mode">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="all">All</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="web">Web</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="ai">AI Mode</button>
+      </div>
+    </form>
+
+    <div class="brand-footer">Made by Avlaora. Site Build 2x01</div>
+  </main>
+
+  <!-- Settings View -->
+  <section id="settings-view" aria-label="Settings">
+    <button id="back-to-search-btn" type="button" class="back-btn">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="19" y1="12" x2="5" y2="12"></line>
+        <polyline points="12 19 5 12 12 5"></polyline>
+      </svg>
+      <span>Back to Search</span>
+    </button>
+
+    <h1 class="settings-title">Settings</h1>
+    <p class="settings-subtitle">Customize how Avlaora looks on your device.</p>
+
+    <div class="settings-section">
+      <div class="section-header">
+        <div>
+          <h2 class="section-label">Appearance</h2>
+          <p class="section-desc">Switch between light and dark mode.</p>
+        </div>
+
+        <div class="segmented-wrap" role="group" aria-label="Theme toggle">
+          <button type="button" class="segmented-btn" data-theme-option="light">Light</button>
+          <button type="button" class="segmented-btn active" data-theme-option="dark">Dark</button>
+        </div>
+      </div>
+
+      <div class="theme-grid">
+        <!-- Light Mode Card -->
+        <button type="button" class="theme-card" data-theme-option="light" aria-label="Use Light Mode">
+          <div class="preview-window preview-light">
+            <div class="preview-topbar">
+              <div class="preview-dot" style="background-color: #5E5550;"></div>
+              <div class="preview-dot" style="background-color: #5E5550;"></div>
+            </div>
+            <div class="preview-center">
+              <div class="preview-word" style="background-color: #2B2522;"></div>
+              <div class="preview-bar" style="background-color: #DDD6D3; border: 1px solid #B3A9A4;">
+                <div class="preview-bar-btn" style="background-color: #2B2522;"></div>
+              </div>
+            </div>
+            <div></div>
+          </div>
+          <div class="theme-card-meta">
+            <div>
+              <div class="theme-card-title">Light Mode</div>
+              <div class="theme-card-hex">#D2CAC6</div>
+            </div>
+            <div class="theme-check" aria-hidden="true">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </div>
+          </div>
+        </button>
+
+        <!-- Dark Mode Card -->
+        <button type="button" class="theme-card active" data-theme-option="dark" aria-label="Use Dark Mode">
+          <div class="preview-window preview-dark">
+            <div class="preview-topbar">
+              <div class="preview-dot" style="background-color: #B5ACA7;"></div>
+              <div class="preview-dot" style="background-color: #B5ACA7;"></div>
+            </div>
+            <div class="preview-center">
+              <div class="preview-word" style="background-color: #F0EAE6;"></div>
+              <div class="preview-bar" style="background-color: #362F2C; border: 1px solid #5A504B;">
+                <div class="preview-bar-btn" style="background-color: #F0EAE6;"></div>
+              </div>
+            </div>
+            <div></div>
+          </div>
+          <div class="theme-card-meta">
+            <div>
+              <div class="theme-card-title">Dark Mode</div>
+              <div class="theme-card-hex">#413935</div>
+            </div>
+            <div class="theme-check" aria-hidden="true">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"></polyline>
+              </svg>
+            </div>
+          </div>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <script>
+    (function () {
+      const root = document.documentElement;
+      const searchView = document.getElementById('search-view');
+      const settingsView = document.getElementById('settings-view');
+      const searchForm = document.getElementById('search-form');
+      const searchInput = document.getElementById('search-input');
+
+      const menuOpenBtn = document.getElementById('menu-open-btn');
+      const menuCloseBtn = document.getElementById('menu-close-btn');
+      const drawerBackdrop = document.getElementById('drawer-backdrop');
+      const drawerPanel = document.getElementById('drawer-panel');
+      const drawerSearchBtn = document.getElementById('drawer-search-btn');
+      const drawerAiBtn = document.getElementById('drawer-ai-btn');
+      const drawerSettingsBtn = document.getElementById('drawer-settings-btn');
+      const settingsOpenBtn = document.getElementById('settings-open-btn');
+      const backToSearchBtn = document.getElementById('back-to-search-btn');
+
+      const tabButtons = document.querySelectorAll('.tab-btn');
+      const themeOptionButtons = document.querySelectorAll('[data-theme-option]');
+
+      // Theme switching with safe localStorage persistence
+      function applyTheme(theme) {
+        const nextTheme = theme === 'light' ? 'light' : 'dark';
+        root.setAttribute('data-theme', nextTheme);
+
+        themeOptionButtons.forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-theme-option') === nextTheme);
+        });
+
+        try {
+          localStorage.setItem('avlaora-theme', nextTheme);
+        } catch (err) {
+          // Ignore storage errors in restricted contexts
+        }
+      }
+
+      try {
+        const savedTheme = localStorage.getItem('avlaora-theme');
+        if (savedTheme === 'light' || savedTheme === 'dark') {
+          applyTheme(savedTheme);
+        }
+      } catch (err) {
+        // Ignore storage errors in restricted contexts
+      }
+
+      themeOptionButtons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          applyTheme(btn.getAttribute('data-theme-option'));
+        });
+      });
+
+      // Active tab state synced with sidebar
+      let currentTab = 'all';
+
+      function setActiveTab(tabKey) {
+        currentTab = tabKey;
+        tabButtons.forEach(function (t) {
+          const isActive = t.getAttribute('data-tab') === tabKey;
+          t.classList.toggle('active', isActive);
+          t.setAttribute('aria-selected', String(isActive));
+        });
+        syncSidebarActive();
+      }
+
+      function syncSidebarActive() {
+        const isSettings = settingsView.style.display === 'flex';
+        drawerSettingsBtn.classList.toggle('active', isSettings);
+        drawerAiBtn.classList.toggle('active', !isSettings && currentTab === 'ai');
+        drawerSearchBtn.classList.toggle('active', !isSettings && currentTab !== 'ai');
+      }
+
+      // View switching
+      function showSearchView(targetTab) {
+        settingsView.style.display = 'none';
+        searchView.style.display = 'flex';
+        if (targetTab) {
+          setActiveTab(targetTab);
+        } else {
+          syncSidebarActive();
+        }
+        closeDrawer();
+      }
+
+      function showSettingsView() {
+        searchView.style.display = 'none';
+        settingsView.style.display = 'flex';
+        syncSidebarActive();
+        closeDrawer();
+      }
+
+      settingsOpenBtn.addEventListener('click', showSettingsView);
+      backToSearchBtn.addEventListener('click', function () {
+        showSearchView();
+      });
+      drawerSearchBtn.addEventListener('click', function () {
+        showSearchView('all');
+      });
+      drawerAiBtn.addEventListener('click', function () {
+        showSearchView('ai');
+        searchInput.focus();
+      });
+      drawerSettingsBtn.addEventListener('click', showSettingsView);
+
+      // Filter tabs
+      tabButtons.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          setActiveTab(tab.getAttribute('data-tab'));
+        });
+      });
+
+      // Drawer controls
+      function openDrawer() {
+        drawerBackdrop.classList.add('open');
+        drawerPanel.classList.add('open');
+        drawerBackdrop.setAttribute('aria-hidden', 'false');
+        drawerPanel.setAttribute('aria-hidden', 'false');
+      }
+
+      function closeDrawer() {
+        drawerBackdrop.classList.remove('open');
+        drawerPanel.classList.remove('open');
+        drawerBackdrop.setAttribute('aria-hidden', 'true');
+        drawerPanel.setAttribute('aria-hidden', 'true');
+      }
+
+      function isDrawerOpen() {
+        return drawerPanel.classList.contains('open');
+      }
+
+      menuOpenBtn.addEventListener('click', openDrawer);
+      menuCloseBtn.addEventListener('click', closeDrawer);
+      drawerBackdrop.addEventListener('click', closeDrawer);
+
+      // Non-destructive form submit
+      searchForm.addEventListener('submit', function (e) {
+        e.preventDefault();
+        searchInput.focus();
+      });
+
+      // Keyboard shortcuts: '/' focuses search, 'Esc' closes drawer or exits settings
+      document.addEventListener('keydown', function (e) {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        const isTyping = tag === 'input' || tag === 'textarea';
+
+        if (e.key === '/' && !isTyping) {
+          if (settingsView.style.display === 'flex') {
+            showSearchView();
+          }
+          e.preventDefault();
+          searchInput.focus();
+        } else if (e.key === 'Escape') {
+          if (isDrawerOpen()) {
+            closeDrawer();
+          } else if (settingsView.style.display === 'flex') {
+            showSearchView();
+          }
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
